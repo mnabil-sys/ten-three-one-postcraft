@@ -8,14 +8,18 @@ import { PLATFORMS, SAMPLE_FORM_VALUES } from "../lib/types";
 describe("10-3-1 post generation", () => {
   it("keeps every version within the 10-3-1 and platform checks", async () => {
     for (const platform of PLATFORMS) {
-      const posts = await generatePosts({ ...SAMPLE_FORM_VALUES, variation: 2 }, platform);
-      expect(posts).toHaveLength(3);
+      for (const variation of [0, 1, 2, 3]) {
+        const posts = await generatePosts({ ...SAMPLE_FORM_VALUES, variation }, platform);
+        expect(posts).toHaveLength(3);
 
-      for (const post of posts) {
-        const check = checkPost(post.content, SAMPLE_FORM_VALUES, platform);
-        expect(check.score).toBe(`${check.total}/${check.total} passed`);
-        expect(check.lines.every((line) => line.passed)).toBe(true);
-        expect(check.lines.filter((line) => line.text.toLowerCase().includes("proof:")).length).toBeGreaterThan(0);
+        for (const post of posts) {
+          const check = checkPost(post.content, SAMPLE_FORM_VALUES, platform);
+          expect(check.score).toBe(`${check.total}/${check.total} passed`);
+          expect(check.lines.every((line) => line.passed)).toBe(true);
+          expect(check.lines.filter((line) => line.text.toLowerCase().includes("proof:")).length).toBeGreaterThan(0);
+          expect(post.content.toLowerCase().replace(/\s+/gu, " ")).toContain(SAMPLE_FORM_VALUES.proof.toLowerCase());
+          if (platform === "Facebook") expect(check.lines.length).toBeLessThanOrEqual(14);
+        }
       }
     }
   });
@@ -46,5 +50,24 @@ describe("10-3-1 post generation", () => {
     const posts = await generatePosts(empty, "Instagram");
     expect(posts).toHaveLength(3);
     expect(posts.every((post) => post.content.includes("Save this for later.") && post.content.includes("#"))).toBe(true);
+  });
+
+  it("flags Facebook posts over 14 lines and Instagram emoji in the triplet", async () => {
+    const [facebookPost] = await generatePosts({ ...SAMPLE_FORM_VALUES, variation: 0 }, "Facebook");
+    const [instagramPost] = await generatePosts({ ...SAMPLE_FORM_VALUES, variation: 0 }, "Instagram");
+    expect(facebookPost).toBeDefined();
+    expect(instagramPost).toBeDefined();
+    if (!facebookPost || !instagramPost) throw new Error("Expected generated examples for both platforms.");
+
+    const tooManyFacebookLines = `${facebookPost.content}\nExtra note one.\nExtra note two.\nExtra note three.\nExtra note four.\nExtra note five.`;
+    const facebookCheck = checkPost(tooManyFacebookLines, SAMPLE_FORM_VALUES, "Facebook");
+    expect(facebookCheck.items.find((item) => item.key === "platform-limits")?.passed).toBe(false);
+
+    const instagramWithTripletEmoji = instagramPost.content.replace(
+      "stressed, scattered, and overwhelmed",
+      "😊 stressed, scattered, and overwhelmed",
+    );
+    const instagramCheck = checkPost(instagramWithTripletEmoji, SAMPLE_FORM_VALUES, "Instagram");
+    expect(instagramCheck.items.find((item) => item.key === "platform-limits")?.passed).toBe(false);
   });
 });

@@ -271,15 +271,14 @@ function makePost(
   if (style === "story") {
     lines.push(pain, ...proofLines, triplet, payoff);
   } else if (style === "bold") {
-    lines.push(proofLines[0] ?? "Proof: one detail made the difference.", pain);
-    if (proofLines.length > 1) lines.push(...proofLines.slice(1));
+    lines.push(...proofLines, pain);
     lines.push(triplet, payoff);
   } else {
     lines.push(pain, ...proofLines, triplet, payoff);
   }
 
   if (platform === "Facebook") {
-    lines.push(compact(`What would make ${topic} easier for you?`, "What would make this easier for you?", 10));
+    lines.push(`What would make ${compact(topic, SAMPLE_FORM_VALUES.topic, 4)} easier for you?`);
   }
 
   lines.push(punchline, makeCta(platform, keyword));

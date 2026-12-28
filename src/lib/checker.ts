@@ -57,10 +57,16 @@ function hasPlatformLimits(lines: string[], platform: Platform, content: string)
   const hashtagCount = content.match(HASHTAG_PATTERN)?.length ?? 0;
   const emojiCount = content.match(/\p{Extended_Pictographic}/gu)?.length ?? 0;
   const hashtagLines = lines.filter((line) => (line.match(HASHTAG_PATTERN)?.length ?? 0) > 0);
-  const separatedInstagramTags = hashtagLines.length > 0 && hashtagLines.every(isHashtagOnlyLine) && isHashtagOnlyLine(lines.at(-1) ?? "");
+  const firstHashtagLine = lines.findIndex((line) => (line.match(HASHTAG_PATTERN)?.length ?? 0) > 0);
+  const separatedInstagramTags = firstHashtagLine >= 0
+    && lines.slice(firstHashtagLine).every(isHashtagOnlyLine)
+    && isHashtagOnlyLine(lines.at(-1) ?? "");
+  const tripletHasNoEmoji = lines
+    .filter((line) => countEmotions(line) === 3)
+    .every((line) => !/\p{Extended_Pictographic}/u.test(line));
 
-  if (platform === "Instagram") return hashtagCount >= 5 && hashtagCount <= 8 && emojiCount <= 3 && separatedInstagramTags;
-  if (platform === "Facebook") return hashtagCount <= 2 && emojiCount <= 2;
+  if (platform === "Instagram") return hashtagCount >= 5 && hashtagCount <= 8 && emojiCount <= 3 && separatedInstagramTags && tripletHasNoEmoji;
+  if (platform === "Facebook") return hashtagCount <= 2 && emojiCount <= 2 && lines.length <= 14;
   return hashtagCount <= 3 && emojiCount <= 1;
 }
 

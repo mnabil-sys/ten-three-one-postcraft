@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Clipboard, ClipboardCheck, Facebook, Instagram, Lightbulb, Linkedin, RefreshCw, Sparkles, WandSparkles } from "lucide-react";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/newsreader";
 
 import { checkPost } from "../lib/checker";
 import { generatePosts } from "../lib/generator";
