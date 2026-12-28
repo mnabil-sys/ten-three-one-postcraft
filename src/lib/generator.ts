@@ -42,14 +42,14 @@ const OPENERS: Record<Platform, Record<StyleKey, string[]>> = {
     story: [
       "I used to dread posting.",
       "I used to rewrite every hook.",
-      "I used to make each post longer.",
-      "I used to chase every new trend.",
+      "I used to make posts longer.",
+      "I used to chase trends.",
     ],
     bold: [
       "More posts won't fix fuzzy messaging.",
       "Perfect captions are a trap.",
       "Daily posting isn't a strategy.",
-      "Viral reach won't repair a weak offer.",
+      "Viral reach won't fix weak offers.",
     ],
   },
   Facebook: {
