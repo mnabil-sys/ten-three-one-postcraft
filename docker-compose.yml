@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    image: ten-three-one-postcraft:latest
+    container_name: ten-three-one-postcraft
+    # Bound to this machine only: the app has no login, so other devices on your
+    # network must not be able to use your API keys. Change to "8080:3000" to expose it.
+    ports:
+      - "127.0.0.1:8080:3000"
+    volumes:
+      # Named volume: lives on THIS device only. It is not part of the project folder
+      # or the image, so copying/transferring the app never carries your API keys.
+      - app-data:/data
+    environment:
+      DATA_DIR: /data
+    restart: unless-stopped
+
+volumes:
+  app-data:

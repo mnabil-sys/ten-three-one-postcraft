@@ -1,0 +1,15 @@
+node_modules
+.output
+.nitro
+.tanstack
+.wrangler
+dist
+.git
+.github
+.lovable
+*.log
+.env
+.env.*
+data
+Dockerfile
+docker-compose.yml
